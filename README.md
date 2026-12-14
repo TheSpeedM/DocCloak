@@ -288,6 +288,10 @@ node cli/doccloak.mjs restore reply.txt --map map.json --out reply.restored.txt
 
 `restore` only writes to a file, never to stdout. `~/.doccloak/dictionary.txt` and `~/.doccloak/ignore.txt` hold terms that are always / never redacted (one per line, `=` prefix for case-sensitive). Options: `--model` (default `bardsai`), `--region` (default `all`, or set `DOCCLOAK_REGION`, e.g. `nl`, `de`, `gb`). `DOCCLOAK_HOME` and `DOCCLOAK_CACHE` move the term files and the model cache. `npm test` covers the CLI without a model; `DOCCLOAK_MODEL_TESTS=1 npm test` also runs it end to end with the model.
 
+### Claude Code skill
+
+`skills/doccloak/SKILL.md` lets Claude Code read and edit files with personal data through the CLI, so only placeholders reach the model. Copy the folder to `~/.claude/skills/` and set `DOCCLOAK_CLI` to the full path of `cli/doccloak.mjs`.
+
 ## Contributing
 
 Contributions are welcome! UI, translations, and app-level fixes belong in this repository. Detection logic (regex rules for new regions, ML providers, pipeline improvements) now lives in [DocCloak.Core](https://github.com/WLojek/DocCloak.Core) - contribute engine changes there.
