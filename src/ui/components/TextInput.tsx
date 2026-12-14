@@ -34,6 +34,8 @@ interface TextInputProps {
   onChangeType?: (value: string, type: EntityType) => void;
   /** Redact or leave readable many places in one step: the "do not redact" of the menu of types. */
   onSetExcluded?: (indices: number[], excluded: boolean) => void;
+  /** Unmark places altogether (the X of the menu of types); returns the undo. */
+  onRemoveEntities?: (indices: number[]) => () => void;
   /** A result exists for this text: the "ready, click Redact" hint is over. */
   hasResult?: boolean;
   fileName?: string | null;
@@ -94,12 +96,12 @@ function buildWordSpans(text: string, entities: DetectedEntity[]): WordSpan[] {
   return spans;
 }
 
-export function TextInput({ value, onChange, onClear, entities, onAddEntity, onRemoveEntity, keptIndices, onToggleEntity, onChangeType, onSetExcluded, hasResult, fileName, onLoadFile, onLoadFiles, onRemoveFile, emptyNote }: TextInputProps) {
+export function TextInput({ value, onChange, onClear, entities, onAddEntity, onRemoveEntity, keptIndices, onToggleEntity, onChangeType, onSetExcluded, onRemoveEntities, hasResult, fileName, onLoadFile, onLoadFiles, onRemoveFile, emptyNote }: TextInputProps) {
   const { t } = useTranslation();
   const retypeText = useFeatureStrings(retypeStrings);
   const { showToast } = useToast();
   // WLojek/DocCloak#5: the menu of types for a value that is found already.
-  const { enabled: canRetype, open: openRetype, openFor: retypeFor, menu: retypeMenu } = useRetypeMenu({ text: value, entities, excluded: keptIndices, onChangeType, onSetExcluded });
+  const { enabled: canRetype, open: openRetype, openFor: retypeFor, menu: retypeMenu } = useRetypeMenu({ text: value, entities, excluded: keptIndices, onChangeType, onSetExcluded, onRemove: onRemoveEntities });
   const retypeOpen = retypeFor !== null;
   const wordCount = value.trim() ? value.trim().split(/\s+/).length : 0;
   // The list as it is now, for the Undo of a click on a value (it outlives the render it was made in).

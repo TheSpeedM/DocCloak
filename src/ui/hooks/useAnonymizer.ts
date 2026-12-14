@@ -1366,6 +1366,51 @@ export function useAnonymizer(options: AnonymizerOptions = {}) {
     [inputText, rebuildAnonymization, docEpoch]
   );
 
+  /**
+   * Unmark: drop places from the list altogether (not "don't redact", which keeps them listed).
+   * Returns the undo; it only acts while the same text is on the page.
+   */
+  const removeEntities = useCallback(
+    (indices: number[]): (() => void) => {
+      const noop = () => {};
+      if (docEpoch !== docEpochRef.current) return noop;
+      const prev = entitiesLiveRef.current;
+      const excl = excludedLiveRef.current;
+      const drop = new Set(indices.filter((i) => i >= 0 && i < prev.length));
+      if (drop.size === 0) return noop;
+      const removed = prev.filter((_, i) => drop.has(i));
+      const wasKept = new Set(prev.filter((_, i) => drop.has(i) && excl.has(i)));
+      const next = prev.filter((_, i) => !drop.has(i));
+      // "Not redacted" is kept by position: move it with the places that stay (see addEntities)
+      const position = new Map(next.map((entity, index) => [entity, index]));
+      const moved = new Set<number>();
+      for (const i of excl) {
+        const at = position.get(prev[i]);
+        if (at !== undefined) moved.add(at);
+      }
+      entitiesLiveRef.current = next;
+      excludedLiveRef.current = moved;
+      setEntities(next);
+      setExcludedIndices(moved);
+      rebuildAnonymization(inputTextLiveRef.current, next, moved);
+
+      const text = inputTextLiveRef.current;
+      const epoch = docEpochRef.current;
+      return () => {
+        if (docEpochRef.current !== epoch || inputTextLiveRef.current !== text) return;
+        addEntities(removed);
+        if (wasKept.size === 0) return;
+        const now = entitiesLiveRef.current.flatMap((entity, index) => (wasKept.has(entity) ? [index] : []));
+        if (now.length === 0) return;
+        const keptNow = new Set([...excludedLiveRef.current, ...now]);
+        excludedLiveRef.current = keptNow;
+        setExcludedIndices(keptNow);
+        rebuildAnonymization(text, entitiesLiveRef.current, keptNow);
+      };
+    },
+    [rebuildAnonymization, addEntities, docEpoch]
+  );
+
   const toggleEntity = useCallback(
     (index: number) => {
       if (docEpoch !== docEpochRef.current) return;
@@ -3212,6 +3257,7 @@ export function useAnonymizer(options: AnonymizerOptions = {}) {
     cancelAnonymize,
     addManualEntity,
     removeEntity,
+    removeEntities,
     renameLabel,
     snapshotText,
     restoreSnapshot,

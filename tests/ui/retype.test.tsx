@@ -769,6 +769,10 @@ describe('the menu on a marked place of the source text', () => {
   });
 });
 
+function placesOf(api: ReturnType<typeof useAnonymizer>, value: string): number[] {
+  return api.entities.flatMap((entity, index) => (entity.value === value ? [index] : []));
+}
+
 // The list, the text and the hook together, as the page wires them.
 function Page({ onReady }: { onReady: (api: ReturnType<typeof useAnonymizer>) => void }) {
   const api = useAnonymizer();
@@ -776,7 +780,7 @@ function Page({ onReady }: { onReady: (api: ReturnType<typeof useAnonymizer>) =>
   return (
     <>
       <TextInput value={api.inputText} onChange={api.handleInputChange} onClear={api.clear} entities={api.entities} onAddEntity={api.addManualEntity}
-        onToggleEntity={api.toggleEntity} onChangeType={api.changeEntityType} onSetExcluded={api.setEntitiesExcluded} keptIndices={api.excludedIndices}
+        onToggleEntity={api.toggleEntity} onChangeType={api.changeEntityType} onSetExcluded={api.setEntitiesExcluded} onRemoveEntities={api.removeEntities} keptIndices={api.excludedIndices}
         hasResult={api.anonymizedText !== ''} />
       <EntityTable entities={api.entities} entries={api.entries} excludedIndices={api.excludedIndices} text={api.inputText} onToggle={api.toggleEntity}
         onSetExcluded={api.setEntitiesExcluded} onRenameLabel={api.renameLabel} onChangeType={api.changeEntityType} keepTypes={api.keepTypes}
@@ -844,6 +848,51 @@ describe('the menu, the list and the labels together', () => {
     expect(chipOf(DECISION, 'OTHER')).toBeInTheDocument();
   });
 
+  it('the X unmarks every place of the value: it leaves the list and the text; Undo brings it back', async () => {
+    const { api, result } = await page();
+    fireEvent.contextMenu(markOf(DECISION, 1));
+    const menu = menuOf(DECISION);
+    // apart from "Don't redact", which keeps the value listed
+    expect(within(menu).getByRole('button', { name: r.keep })).not.toBe(within(menu).getByTestId('type-picker-remove'));
+    fireEvent.click(within(menu).getByTestId('type-picker-remove'));
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(placesOf(api(), DECISION)).toEqual([]);
+    expect(api().entities).toHaveLength(6);
+    expect(api().excludedIndices.size).toBe(0);
+    expect(result()).toContain(`about decision ${DECISION}.`);
+    expect(result()).toContain(`sent decision ${DECISION} again`);
+    expect(result()).toContain('[PHONE_1]');
+    expect(document.querySelectorAll('mark')).toHaveLength(6);
+    expect(screen.getByText(r.removedToast(2))).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: en.toast.undo }));
+    expect(api().entities).toHaveLength(8);
+    expect(result()).toContain('about decision [PHONE_2].');
+  });
+
+  it('Undo of the X leaves readable what was readable before', async () => {
+    const { api, result } = await page();
+    const kept = api().entities.findIndex((entity) => entity.value === 'Nordbank');
+    act(() => api().setEntitiesExcluded([kept], true));
+    fireEvent.contextMenu(markOf(DECISION, 0));
+    fireEvent.click(within(menuOf(DECISION)).getByTestId('type-picker-remove'));
+    // "Nordbank" moved up in the list: still the readable one
+    expect([...api().excludedIndices].map((i) => api().entities[i].value)).toEqual(['Nordbank']);
+
+    act(() => api().setEntitiesExcluded(placesOf(api(), 'Erik Holm'), true));
+    fireEvent.click(screen.getAllByRole('button', { name: en.toast.undo })[0]);
+    expect(api().entities).toHaveLength(8);
+    expect([...api().excludedIndices].map((i) => api().entities[i].value).sort()).toEqual(['Erik Holm', 'Nordbank']);
+    expect(result()).toContain('about decision [PHONE_2].');
+  });
+
+  it('a row of the list has no X: only the text offers to unmark', async () => {
+    await page();
+    fireEvent.click(chipOf(DECISION, 'PHONE'));
+    expect(within(menuOf(DECISION)).queryByTestId('type-picker-remove')).toBeNull();
+  });
+
   it('a value that is not redacted, given a type from the menu, is redacted as that type', async () => {
     const { api, result } = await page();
     act(() => api().setEntitiesExcluded(DECISION_PLACES, true));
@@ -897,7 +946,7 @@ describe('the strings of the feature', () => {
     expect(codes.sort()).toEqual(['de', 'en', 'es', 'fr', 'no', 'pl', 'pt', 'sv']);
     for (const code of codes) {
       const s = retypeStrings[code];
-      const all = [s.heading, s.keep, s.markHint, s.change('TYPE', 'VALUE'), s.scope(3), s.changedToast('TYPE', 1), s.changedToast('TYPE', 3)];
+      const all = [s.heading, s.keep, s.remove, s.removedToast(1), s.removedToast(3), s.markHint, s.change('TYPE', 'VALUE'), s.scope(3), s.changedToast('TYPE', 1), s.changedToast('TYPE', 3)];
       for (const text of all) {
         expect(text.trim(), code).not.toBe('');
         expect(text.includes(String.fromCharCode(0x2014)), code).toBe(false);
@@ -909,6 +958,7 @@ describe('the strings of the feature', () => {
       if (code !== 'en') {
         expect(s.heading, code).not.toBe(retypeStrings.en.heading);
         expect(s.keep, code).not.toBe(retypeStrings.en.keep);
+        expect(s.remove, code).not.toBe(retypeStrings.en.remove);
         expect(s.markHint, code).not.toBe(retypeStrings.en.markHint);
       }
     }

@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { EntityType } from '@doccloak/core';
 import { ENTITY_COLORS } from '@doccloak/core';
-import { Check } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { useTranslation } from '../../i18n/LanguageContext.tsx';
 
@@ -39,11 +39,13 @@ interface EntityTypePickerProps {
    * is its state now.
    */
   keep?: { label: string; chosen: boolean; onChoose: () => void };
+  /** An X in the corner of the heading: unmark the value altogether. */
+  remove?: { label: string; onChoose: () => void };
   /** Gets the focus back when the list closes without a choice (Escape, a click beside it). */
   returnFocus?: HTMLElement | null;
 }
 
-export function EntityTypePicker({ word, x, y, yAbove, onSelect, onClose, heading, note, current, keep, returnFocus }: EntityTypePickerProps) {
+export function EntityTypePicker({ word, x, y, yAbove, onSelect, onClose, heading, note, current, keep, remove, returnFocus }: EntityTypePickerProps) {
   const { t } = useTranslation();
   const cardRef = useRef<HTMLDivElement>(null);
   const firstOptionRef = useRef<HTMLButtonElement>(null);
@@ -132,9 +134,21 @@ export function EntityTypePicker({ word, x, y, yAbove, onSelect, onClose, headin
         className="fixed z-[61] w-52 flex flex-col shadow-[4px_4px_0px_0px_#111111] max-h-[70vh] animate-picker-in"
         style={{ left, top, transformOrigin: fitsBelow ? 'top left' : 'bottom left' }}
       >
-        <div className="shrink-0 px-3 pt-3.5 pb-2.5 border-b border-[#E5E5E0]">
-          <p className="label-meta text-muted-foreground">{title}</p>
-          <p className="text-sm font-medium text-foreground truncate mt-0.5">{word}</p>
+        <div className="relative shrink-0 px-3 pt-3.5 pb-2.5 border-b border-[#E5E5E0]">
+          {remove && (
+            <button
+              type="button"
+              onClick={remove.onChoose}
+              aria-label={`${remove.label}: ${word}`}
+              title={remove.label}
+              data-testid="type-picker-remove"
+              className="absolute top-1.5 right-1.5 w-7 h-7 flex items-center justify-center text-[#525252] hover:bg-[#E5E5E0] hover:text-[#111111] focus:bg-[#E5E5E0] focus:outline-none transition-colors cursor-pointer"
+            >
+              <X className="w-4 h-4" aria-hidden="true" />
+            </button>
+          )}
+          <p className={`label-meta text-muted-foreground ${remove ? 'pr-7' : ''}`}>{title}</p>
+          <p className={`text-sm font-medium text-foreground truncate mt-0.5 ${remove ? 'pr-7' : ''}`}>{word}</p>
           {note && <p className="text-xs text-[#525252] mt-0.5">{note}</p>}
         </div>
         {/* The types scroll between the heading and the last choice, which both stay in view. */}

@@ -83,6 +83,7 @@ export default function App() {
     cancelAnonymize,
     addManualEntity,
     removeEntity,
+    removeEntities,
     renameLabel,
     snapshotText,
     restoreSnapshot,
@@ -1103,7 +1104,7 @@ export default function App() {
         {/* Document panels */}
         <div className={`grid grid-cols-1 md:grid-cols-2 gap-0 border border-[#C8C5BC] bg-[#FFFFFF] ${(fileName && anonymizedText) || tableReminder ? 'border-t-0' : ''}`}>
           <div className="md:border-r border-[#C8C5BC] bg-[#FFFFFF] flex flex-col">
-            <TextInput value={inputText} onChange={handleInputChange} onClear={handleClear} entities={entities} onAddEntity={addManualEntity} onRemoveEntity={removeEntity} onToggleEntity={toggleEntity} onChangeType={changeEntityType} onSetExcluded={setEntitiesExcluded} keptIndices={excludedIndices} hasResult={anonymizedText !== ''} fileName={fileName} onLoadFile={loadFile} onLoadFiles={loadFiles} onRemoveFile={handleRemoveFile} emptyNote={emptyNote} />
+            <TextInput value={inputText} onChange={handleInputChange} onClear={handleClear} entities={entities} onAddEntity={addManualEntity} onRemoveEntity={removeEntity} onRemoveEntities={removeEntities} onToggleEntity={toggleEntity} onChangeType={changeEntityType} onSetExcluded={setEntitiesExcluded} keptIndices={excludedIndices} hasResult={anonymizedText !== ''} fileName={fileName} onLoadFile={loadFile} onLoadFiles={loadFiles} onRemoveFile={handleRemoveFile} emptyNote={emptyNote} />
           </div>
           <div className="bg-[#FFFFFF] border-t md:border-t-0 border-[#C8C5BC] flex flex-col">
             <TextOutput value={anonymizedText} entries={entries} replacedPlaces={entities.length - keptCount} foundPlaces={entities.length} onReviewList={revealList} keptReason={keptReason} keptRanges={keptRanges} fileLoaded={Boolean(fileName)} droppedCount={droppedCount} onKeepDropped={keepDroppedRedacted} onDismissDropped={dismissDropped} uncheckedCells={hasXlsxExtraction ? xlsxInfo?.otherNumberCells ?? 0 : 0} loading={anonymizing} onCopied={markResultTakenOut} />
