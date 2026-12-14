@@ -48,6 +48,8 @@ interface RetypeMenuOptions {
   onChangeType?: (value: string, type: EntityType) => void;
   /** Without it the menu has no "do not redact". */
   onSetExcluded?: (indices: number[], excluded: boolean) => void;
+  /** Without it the menu has no X (unmark); returns the undo. */
+  onRemove?: (indices: number[]) => () => void;
   /** Where the focus goes when what opened the menu is gone (a filtered list no longer shows the row). */
   focusFallback?: () => HTMLElement | null;
 }
@@ -55,7 +57,7 @@ interface RetypeMenuOptions {
 const placeOf = (entity: DetectedEntity) => `${entity.start}:${entity.end}:${entity.value}`;
 const NONE: ReadonlySet<number> = new Set();
 
-export function useRetypeMenu({ text, entities, excluded = NONE, onChangeType, onSetExcluded, focusFallback }: RetypeMenuOptions): {
+export function useRetypeMenu({ text, entities, excluded = NONE, onChangeType, onSetExcluded, onRemove, focusFallback }: RetypeMenuOptions): {
   /** False when the host was given no way to change a type. */
   enabled: boolean;
   open: (request: RetypeRequest) => void;
@@ -163,6 +165,16 @@ export function useRetypeMenu({ text, entities, excluded = NONE, onChangeType, o
     },
   };
 
+  // Unlike "don't redact", the value leaves the list: no mark left in the text
+  const remove = onRemove && {
+    label: strings.remove,
+    onChoose: () => {
+      done();
+      const undo = onRemove(places);
+      showToast(strings.removedToast(places.length), { label: t.toast.undo, onClick: undo });
+    },
+  };
+
   const menu = (
     <EntityTypePicker
       // A menu opened for another value while one is open starts anew (its focus, its place).
@@ -175,6 +187,7 @@ export function useRetypeMenu({ text, entities, excluded = NONE, onChangeType, o
       note={places.length > 1 ? strings.scope(places.length) : undefined}
       current={allKept ? null : shownType}
       keep={keep || undefined}
+      remove={remove || undefined}
       returnFocus={request.opener}
       onSelect={chooseType}
       onClose={() => setRequest(null)}

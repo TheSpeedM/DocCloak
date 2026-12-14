@@ -15,6 +15,10 @@ export interface RetypeStrings {
   scope: (places: number) => string;
   /** The last choice of the menu, apart from the types: leave the value readable. */
   keep: string;
+  /** The X in the corner: unmark the value, it leaves the list. */
+  remove: string;
+  /** Said after the value was unmarked. */
+  removedToast: (places: number) => string;
   /** Said after the type of a value was changed. */
   changedToast: (type: string, places: number) => string;
   /** Added to the tooltip of a marked place in the source text. */
@@ -27,6 +31,8 @@ export const retypeStrings: FeatureStrings<RetypeStrings> = {
     change: (type, value) => `Change type (${type}): ${value}`,
     scope: (places) => `Applies to all ${places} places`,
     keep: "Don't redact",
+    remove: 'Remove mark',
+    removedToast: (places) => (places === 1 ? 'Mark removed' : `Mark removed in ${places} places`),
     changedToast: (type, places) => (places === 1 ? `Type changed to "${type}"` : `Type changed to "${type}" in ${places} places`),
     markHint: 'Right-click to change the type',
   },
@@ -35,6 +41,8 @@ export const retypeStrings: FeatureStrings<RetypeStrings> = {
     change: (type, value) => `Zmień typ (${type}): ${value}`,
     scope: (places) => `Dotyczy wszystkich miejsc: ${places}`,
     keep: 'Nie anonimizuj',
+    remove: 'Usuń oznaczenie',
+    removedToast: (places) => (places === 1 ? 'Usunięto oznaczenie' : `Usunięto oznaczenie. Miejsca: ${places}`),
     changedToast: (type, places) => (places === 1 ? `Zmieniono typ na „${type}”` : `Zmieniono typ na „${type}”. Miejsca: ${places}`),
     markHint: 'Kliknij prawym przyciskiem, aby zmienić typ',
   },
@@ -43,6 +51,8 @@ export const retypeStrings: FeatureStrings<RetypeStrings> = {
     change: (type, value) => `Typ ändern (${type}): ${value}`,
     scope: (places) => `Gilt für alle ${places} Stellen`,
     keep: 'Nicht schwärzen',
+    remove: 'Markierung entfernen',
+    removedToast: (places) => (places === 1 ? 'Markierung entfernt' : `Markierung an ${places} Stellen entfernt`),
     changedToast: (type, places) => (places === 1 ? `Typ geändert zu „${type}“` : `Typ an ${places} Stellen geändert zu „${type}“`),
     markHint: 'Rechtsklick, um den Typ zu ändern',
   },
@@ -51,6 +61,8 @@ export const retypeStrings: FeatureStrings<RetypeStrings> = {
     change: (type, value) => `Changer le type (${type}) : ${value}`,
     scope: (places) => `S'applique aux ${places} endroits`,
     keep: 'Ne pas censurer',
+    remove: 'Retirer le marquage',
+    removedToast: (places) => (places === 1 ? 'Marquage retiré' : `Marquage retiré à ${places} endroits`),
     changedToast: (type, places) => (places === 1 ? `Type changé en « ${type} »` : `Type changé en « ${type} » à ${places} endroits`),
     markHint: 'Clic droit pour changer le type',
   },
@@ -59,6 +71,8 @@ export const retypeStrings: FeatureStrings<RetypeStrings> = {
     change: (type, value) => `Cambiar el tipo (${type}): ${value}`,
     scope: (places) => `Se aplica a los ${places} lugares`,
     keep: 'No redactar',
+    remove: 'Quitar la marca',
+    removedToast: (places) => (places === 1 ? 'Marca quitada' : `Marca quitada en ${places} lugares`),
     changedToast: (type, places) => (places === 1 ? `Tipo cambiado a "${type}"` : `Tipo cambiado a "${type}" en ${places} lugares`),
     markHint: 'Clic derecho para cambiar el tipo',
   },
@@ -67,6 +81,8 @@ export const retypeStrings: FeatureStrings<RetypeStrings> = {
     change: (type, value) => `Alterar o tipo (${type}): ${value}`,
     scope: (places) => `Aplica-se aos ${places} locais`,
     keep: 'Não redigir',
+    remove: 'Remover a marcação',
+    removedToast: (places) => (places === 1 ? 'Marcação removida' : `Marcação removida em ${places} locais`),
     changedToast: (type, places) => (places === 1 ? `Tipo alterado para "${type}"` : `Tipo alterado para "${type}" em ${places} locais`),
     markHint: 'Clique com o botão direito para alterar o tipo',
   },
@@ -75,6 +91,8 @@ export const retypeStrings: FeatureStrings<RetypeStrings> = {
     change: (type, value) => `Ändra typ (${type}): ${value}`,
     scope: (places) => `Gäller alla ${places} ställen`,
     keep: 'Maskera inte',
+    remove: 'Ta bort markering',
+    removedToast: (places) => (places === 1 ? 'Markeringen togs bort' : `Markeringen togs bort på ${places} ställen`),
     changedToast: (type, places) => (places === 1 ? `Typen ändrades till "${type}"` : `Typen ändrades till "${type}" på ${places} ställen`),
     markHint: 'Högerklicka för att ändra typ',
   },
@@ -83,6 +101,8 @@ export const retypeStrings: FeatureStrings<RetypeStrings> = {
     change: (type, value) => `Endre type (${type}): ${value}`,
     scope: (places) => `Gjelder alle ${places} stedene`,
     keep: 'Ikke maskér',
+    remove: 'Fjern markering',
+    removedToast: (places) => (places === 1 ? 'Markeringen ble fjernet' : `Markeringen ble fjernet på ${places} steder`),
     changedToast: (type, places) => (places === 1 ? `Typen ble endret til «${type}»` : `Typen ble endret til «${type}» på ${places} steder`),
     markHint: 'Høyreklikk for å endre type',
   },
