@@ -54,6 +54,9 @@ const LARGE_MODEL_MB = 1000;
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 
+/** `?tool-only` in the URL: skip the landing sections, the tool sits right under the header. */
+const toolOnly = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('tool-only');
+
 export default function App() {
   const { t, language } = useTranslation();
   const speed = useFeatureStrings(speedStrings);
@@ -852,12 +855,16 @@ export default function App() {
       </header>
 
       {/* Landing: hero + trust band + audience */}
-      <Hero onScrollToTool={scrollToTool} />
-      <TrustBand />
-      <Audience />
+      {!toolOnly && (
+        <>
+          <Hero onScrollToTool={scrollToTool} />
+          <TrustBand />
+          <Audience />
+        </>
+      )}
 
       {/* Main content (the tool) */}
-      <main id="tool" ref={toolRef} className="max-w-6xl mx-auto px-6 py-16 scroll-mt-4">
+      <main id="tool" ref={toolRef} className={`max-w-6xl mx-auto px-6 ${toolOnly ? 'py-6' : 'py-16'} scroll-mt-4`}>
         {/* First-visit consent: the model download starts only when the user says so.
             The card names the model that will be fetched (the preselection from settings,
             else this device's default) with its real download size. Nothing is spawned
@@ -1277,8 +1284,12 @@ export default function App() {
       </main>
 
       {/* Landing: how it works + FAQ */}
-      <HowItWorks />
-      <FAQ />
+      {!toolOnly && (
+        <>
+          <HowItWorks />
+          <FAQ />
+        </>
+      )}
 
       {/* Footer */}
       <footer className="border-t-2 border-[#111111] bg-[#F9F9F7] px-6 py-5">

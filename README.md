@@ -97,6 +97,8 @@ npm run preview
 
 The output in `dist/` is a static SPA that can be deployed to any static hosting provider (Vercel, Cloudflare Pages, Netlify, etc.) or served locally.
 
+Add `?tool-only` to the URL (e.g. `http://localhost:4173/?tool-only`) to skip the landing sections, so the tool sits right under the header.
+
 ### Self-hosting
 
 `dist/` needs no server code, but the server must send the right types and headers, or the AI runtime does not start (multi-threaded WebAssembly needs a cross-origin isolated page) and the service worker refuses to keep a script it cannot run.
