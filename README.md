@@ -135,6 +135,26 @@ server {
 
 After fixing the types on a server that sent them wrong, reload DocCloak. Since web 0.16.0 the service worker no longer keeps a script served under a wrong type, and drops one an older version kept, so a reload is enough ([#2](https://github.com/WLojek/DocCloak/issues/2)). If the app still does not load, **Settings → Clear offline data** removes the files the service worker kept (downloaded models stay) and reloads the page.
 
+### Run it in the background
+
+Scripts that start `vite preview` in the background on port 5180 if it isn't running yet, open the app without the landing sections, and add menu entries for start and stop. Run `npm ci` and `npm run build` first.
+
+Windows (`scripts/windows/`):
+
+```powershell
+.\scripts\windows\start-doccloak.ps1 -ToolOnly   # start hidden if needed, open the app
+.\scripts\windows\stop-doccloak.ps1              # stop the server
+.\scripts\windows\install-shortcuts.ps1          # Start menu shortcuts for both
+```
+
+Linux (`scripts/linux/`, needs `setsid` and `xdg-open`; the server log goes to `~/.local/state/doccloak/preview.log`):
+
+```bash
+scripts/linux/start-doccloak.sh --tool-only      # start in the background if needed, open the app
+scripts/linux/stop-doccloak.sh                   # stop the server
+scripts/linux/install-shortcuts.sh               # app menu entries for both (~/.local/share/applications)
+```
+
 ## Tech Stack
 
 | Layer | Choice |
