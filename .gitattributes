@@ -1,0 +1,7 @@
+# LF everywhere, whatever core.autocrlf says (tests read repo files byte-for-byte)
+* text=auto eol=lf
+
+# Windows-only scripts keep CRLF
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.bat text eol=crlf
