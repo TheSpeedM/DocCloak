@@ -256,6 +256,18 @@ npm test           # Run tests
 npm run test:watch # Run tests in watch mode
 ```
 
+## Command-line interface
+
+`cli/doccloak.mjs` (Node 20+) runs the same engine from a terminal, with the installed `@doccloak/core`. The model is downloaded once to `~/.doccloak/model-cache`; after that it runs offline.
+
+```bash
+node cli/doccloak.mjs check   notes.txt                          # counts per type, no values
+node cli/doccloak.mjs redact  notes.txt --map map.json > safe.txt # placeholders, table -> map.json
+node cli/doccloak.mjs restore reply.txt --map map.json --out reply.restored.txt
+```
+
+`restore` only writes to a file, never to stdout. `~/.doccloak/dictionary.txt` and `~/.doccloak/ignore.txt` hold terms that are always / never redacted (one per line, `=` prefix for case-sensitive). Options: `--model` (default `bardsai`), `--region` (default `all`, or set `DOCCLOAK_REGION`, e.g. `nl`, `de`, `gb`). `DOCCLOAK_HOME` and `DOCCLOAK_CACHE` move the term files and the model cache. `npm test` covers the CLI without a model; `DOCCLOAK_MODEL_TESTS=1 npm test` also runs it end to end with the model.
+
 ## Contributing
 
 Contributions are welcome! UI, translations, and app-level fixes belong in this repository. Detection logic (regex rules for new regions, ML providers, pipeline improvements) now lives in [DocCloak.Core](https://github.com/WLojek/DocCloak.Core) - contribute engine changes there.
